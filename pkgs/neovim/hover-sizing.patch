@@ -1,0 +1,27 @@
+Fix clipped method signatures in automatically sized LSP hover windows.
+
+Reproduced on Neovim 0.12.6 with this configuration's Tree-sitter setup:
+a Rust hover containing two fenced code blocks (the receiver type and
+method signature) is reduced to
+two screen rows although its rendered content needs three. Adding a doc
+comment changes the layout and can hide the problem. The server response
+and hover buffer still contain the complete signature.
+
+Redraw after starting Tree-sitter so concealment state is updated before
+nvim_win_text_height measures the Markdown content. This preserves automatic
+sizing without a fixed-height hover override.
+
+Remove this patch when the pinned Neovim correctly sizes the same hover
+without the redraw. The regression test is
+tests/hover-sizing.lua; run it with the configured editor, without --clean.
+
+--- a/runtime/lua/vim/lsp/util.lua
++++ b/runtime/lua/vim/lsp/util.lua
+@@ -1807,6 +1807,7 @@
+     vim.treesitter.start(floating_bufnr)
+     if not opts.height then
+       -- Reduce window height if TS highlighter conceals code block backticks.
++      vim.cmd.redraw()
+       local win_height = api.nvim_win_get_height(floating_winnr)
+       local text_height = api.nvim_win_text_height(floating_winnr, { max_height = win_height }).all
+       if text_height < win_height then
