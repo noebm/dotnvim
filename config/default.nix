@@ -55,6 +55,11 @@
     swapfile = false;
   };
 
+  # Reduce exposure to untrusted files by disabling modelines, tags lookup, and EditorConfig.
+  opts.modeline = false;
+  opts.tags = "";
+  globals.editorconfig = false;
+
   # plugins.cmp-conventionalcommits.enable = true;
 
   plugins.rainbow-delimiters.enable = true;
